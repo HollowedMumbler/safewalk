@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SafeWalk Iloilo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #1e293b;
+      display: flex;
+      justify-content: center;
+      color: #0f172a;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 10px 14px;
+      background-color: #0f172a;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      background-color: #334155;
+      color: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    #map {
+      flex: 1;
+      width: 100%;
+      min-height: 220px;
+    }
+
+    #panel {
+      background-color: #ffffff;
+      border-top: 1px solid #cbd5e1;
+      padding: 14px 16px 18px;
+      max-height: 55dvh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .step-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    p.sub {
+      font-size: 0.85rem;
+      color: #334155;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .dest-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dest-btn:hover {
+      border-color: #16a34a;
+      background-color: #f0fdf4;
+    }
+
+    .dest-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .dest-note {
+      font-size: 0.76rem;
+      color: #64748b;
+    }
+
+    .route-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .route-card.recommended {
+      border-left: 4px solid #16a34a;
+      background-color: #f0fdf4;
+    }
+
+    .route-card.avoided {
+      border-left: 4px solid #dc2626;
+      background-color: #fef2f2;
+    }
+
+    .notice {
+      font-size: 0.76rem;
+      color: #475569;
+      background-color: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .warning {
+      font-size: 0.8rem;
+      color: #9a3412;
+      background-color: #ffedd5;
+      border: 1px solid #fdba74;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .question {
+      margin-top: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .question label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .scale-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .scale-row button {
+      flex: 1;
+      padding: 8px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #f8fafc;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scale-row button.selected {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="header-top">
+        <h1>SafeWalk Iloilo</h1>
+        <span class="badge">Sample Data Demo</span>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" style="background:#16a34a;"></i>Better-rated</span>
+        <span><i class="swatch" style="background:#d97706;"></i>Mid-rated</span>
+        <span><i class="swatch" style="background:#dc2626;"></i>Lower-rated</span>
+        <span><i class="swatch" style="background:#64748b;"></i>Unknown</span>
+      </div>
+    </header>
+
+    <main id="map"></main>
+
+    <section id="panel"></section>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="map.js"></script>
+  <script src="location.js"></script>
+  <script src="routing.js"></script>
+  <script src="survey.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "note": "Sample route scores for visual demo paths; not real community results.",
+  "is_sample_data": true,
+  "ratings": {
+    "R10": {
+      "score": 84,
+      "reportCount": 5
+    },
+    "R11": {
+      "score": 28,
+      "reportCount": 3
+    },
+    "R12": {
+      "score": 55,
+      "reportCount": 2
+    }
+  }
+}
